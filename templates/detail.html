@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="detail-card">
+    <div class="detail-head">
+        <span class="detail-badge">Detail Kata</span>
+        <h1>{{ data.indonesia }}</h1>
+    </div>
+
+    <div class="detail-grid">
+        <div class="detail-box">
+            <span>Indonesia</span>
+            <strong>{{ data.indonesia }}</strong>
+        </div>
+
+        <div class="detail-box">
+            <span>Ngoko</span>
+            <strong>{{ data.ngoko }}</strong>
+        </div>
+
+        <div class="detail-box">
+            <span>Krama</span>
+            <strong>{{ data.krama }}</strong>
+        </div>
+
+        <div class="detail-box">
+            <span>Krama Inggil</span>
+            <strong>{{ data.krama_inggil }}</strong>
+        </div>
+    </div>
+
+    <div class="detail-section">
+        <h3>Arti</h3>
+        <p>{{ data.arti }}</p>
+    </div>
+
+    <div class="detail-section quote-box">
+        <h3>Contoh Kalimat</h3>
+        <p>{{ data.contoh }}</p>
+    </div>
+
+    <div class="bottom-actions">
+        <a href="{{ url_for('admin') }}" class="btn-secondary">Kembali</a>
+        <a href="{{ url_for('edit', id=data.id) }}" class="btn">Edit Kata</a>
+    </div>
+</section>
+
+{% endblock %}

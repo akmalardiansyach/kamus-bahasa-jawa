@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2e7d32">
+    <title>Kamus Bahasa Jawa</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="bg-pattern" aria-hidden="true"></div>
+    <div class="bg-orb orb-1" aria-hidden="true"></div>
+    <div class="bg-orb orb-2" aria-hidden="true"></div>
+    <div class="bg-orb orb-3" aria-hidden="true"></div>
+
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="logo" aria-label="Kamus Jawa">
+            <span class="logo-icon">ꦗ</span>
+            <span>Kamus Jawa</span>
+        </a>
+
+        <div class="nav-links">
+            <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Beranda</a>
+            <a href="{{ url_for('admin') }}" class="{% if request.endpoint in ['admin', 'tambah', 'edit', 'upload', 'detail'] %}active{% endif %}">Admin</a>
+        </div>
+    </nav>
+
+    <main class="container page-enter">
+        {% block content %}{% endblock %}
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite">Disalin</div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const revealItems = document.querySelectorAll('.hero, .page-hero, .translator-card, .table-card, .form-card, .detail-card');
+            revealItems.forEach((item, index) => {
+                item.style.animationDelay = `${Math.min(index * 80, 360)}ms`;
+                item.classList.add('reveal-ready');
+            });
+
+            const toast = document.getElementById('toast');
+            window.showToast = function (message) {
+                if (!toast) return;
+                toast.textContent = message || 'Berhasil';
+                toast.classList.add('show');
+                window.clearTimeout(window.__toastTimer);
+                window.__toastTimer = window.setTimeout(() => toast.classList.remove('show'), 1700);
+            };
+        });
+    </script>
+</body>
+</html>

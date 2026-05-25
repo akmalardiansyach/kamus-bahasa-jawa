@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="page-hero small-hero admin-hero">
+    <div>
+        <p class="subtitle">Admin</p>
+        <h1>Kelola Kata</h1>
+        <p>{{ total_data }} kosakata tersimpan.</p>
+    </div>
+
+    <div class="hero-actions">
+        <a href="{{ url_for('upload') }}" class="btn-secondary">Upload CSV</a>
+        <a href="{{ url_for('tambah') }}" class="btn">+ Tambah Kata</a>
+    </div>
+</section>
+
+<section class="table-card">
+    <div class="table-header admin-table-header">
+        <div>
+            <span class="subtitle">Database</span>
+            <h2>Daftar Kata</h2>
+            {% if keyword %}
+                <p>{{ data|length }} hasil untuk <strong>"{{ keyword }}"</strong>.</p>
+            {% else %}
+                <p>Kelola data kamus dari satu halaman.</p>
+            {% endif %}
+        </div>
+
+        <form method="GET" action="{{ url_for('admin') }}" class="admin-search-form" role="search">
+            <label for="keyword" class="sr-only">Cari kata</label>
+            <div class="admin-search-box">
+                <span>⌕</span>
+                <input
+                    type="search"
+                    id="keyword"
+                    name="keyword"
+                    value="{{ keyword }}"
+                    placeholder="Cari kata..."
+                    autocomplete="off"
+                >
+            </div>
+            <button type="submit" class="btn">Cari</button>
+            {% if keyword %}
+                <a href="{{ url_for('admin') }}" class="btn-secondary">Reset</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Indonesia</th>
+                    <th>Ngoko</th>
+                    <th>Krama</th>
+                    <th>Krama Inggil</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in data %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td><strong>{{ item.indonesia }}</strong></td>
+                    <td>{{ item.ngoko }}</td>
+                    <td>{{ item.krama }}</td>
+                    <td>{{ item.krama_inggil }}</td>
+                    <td>
+                        <div class="aksi">
+                            <a href="{{ url_for('detail', id=item.id) }}" class="btn-small">Detail</a>
+                            <a href="{{ url_for('edit', id=item.id) }}" class="btn-edit">Edit</a>
+
+                            <form method="POST" action="{{ url_for('hapus', id=item.id) }}" onsubmit="return confirm('Yakin ingin menghapus data ini?')">
+                                <button type="submit" class="btn-danger">Hapus</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="table-empty">
+                        <div class="empty-state-inline">
+                            <span>ꦗ</span>
+                            {% if keyword %}
+                                <strong>Tidak ada hasil untuk "{{ keyword }}".</strong>
+                            {% else %}
+                                <strong>Belum ada data kata.</strong>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% endblock %}

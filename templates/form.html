@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="page-hero small-hero">
+    <div>
+        <p class="subtitle">Form</p>
+        <h1>{{ mode }} Data Kata</h1>
+        <p>Isi kosakata dengan rapi.</p>
+    </div>
+</section>
+
+<form method="POST" class="form-card animated-card word-form">
+    <div class="form-grid">
+        <label class="field-group">
+            <span>Bahasa Indonesia</span>
+            <input 
+                type="text" 
+                name="indonesia" 
+                value="{{ data.indonesia if data else '' }}" 
+                placeholder="Contoh: makan"
+                required
+            >
+        </label>
+
+        <label class="field-group">
+            <span>Bahasa Jawa Ngoko</span>
+            <input 
+                type="text" 
+                name="ngoko" 
+                value="{{ data.ngoko if data else '' }}"
+                placeholder="Contoh: mangan"
+            >
+        </label>
+
+        <label class="field-group">
+            <span>Bahasa Jawa Krama</span>
+            <input 
+                type="text" 
+                name="krama" 
+                value="{{ data.krama if data else '' }}"
+                placeholder="Contoh: nedha"
+            >
+        </label>
+
+        <label class="field-group">
+            <span>Bahasa Jawa Krama Inggil</span>
+            <input 
+                type="text" 
+                name="krama_inggil" 
+                value="{{ data.krama_inggil if data else '' }}"
+                placeholder="Contoh: dhahar"
+            >
+        </label>
+    </div>
+
+    <label class="field-group">
+        <span>Arti</span>
+        <textarea name="arti" placeholder="Arti kata...">{{ data.arti if data else '' }}</textarea>
+    </label>
+
+    <label class="field-group">
+        <span>Contoh Kalimat</span>
+        <textarea name="contoh" placeholder="Contoh kalimat...">{{ data.contoh if data else '' }}</textarea>
+    </label>
+
+    <div class="bottom-actions">
+        <button type="submit" class="btn">Simpan Data</button>
+        <a href="{{ url_for('admin') }}" class="btn-secondary">Kembali</a>
+    </div>
+</form>
+
+{% endblock %}

@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="hero dashboard-hero">
+    <div class="hero-copy">
+        <span class="hero-badge">ꦏꦩꦸꦱ꧀ Jawa Digital</span>
+        <h1>Terjemahkan Jawa lebih cepat.</h1>
+        <p>Ngoko, Krama, dan Krama Inggil dalam satu tempat.</p>
+    </div>
+
+    <div class="hero-panel">
+        <div class="vocab-pill">
+            <strong>{{ vocab_count }}</strong>
+            <span>Kosakata aktif</span>
+        </div>
+    </div>
+</section>
+
+<section class="translator-section dashboard-translator">
+    <div class="translator-card translator-focus-card">
+        <div class="translator-header clean-header">
+            <div>
+                <span class="subtitle">Translator</span>
+                <h2>Teks yang ingin diterjemahkan</h2>
+            </div>
+            <div class="mode-badge">Dua arah</div>
+        </div>
+
+        <form method="POST" action="{{ url_for('index') }}" class="translate-form main-translate-form" id="translateForm">
+            <div class="translate-control-row level-enabled-row">
+                <label class="field-group">
+                    <span>Arah terjemahan</span>
+                    <select name="direction" id="directionSelect">
+                        <option value="jv-to-id" {% if direction == 'jv-to-id' %}selected{% endif %}>Jawa → Indonesia</option>
+                        <option value="id-to-jv" {% if direction == 'id-to-jv' %}selected{% endif %}>Indonesia → Jawa</option>
+                    </select>
+                </label>
+
+                <button type="button" class="swap-btn" id="swapDirectionBtn" aria-label="Tukar arah terjemahan">⇄</button>
+
+                <label class="field-group level-selector" id="levelSelector">
+                    <span>Ragam bahasa</span>
+                    <select name="target_level" id="targetLevelSelect">
+                        <option value="ngoko" {% if target_level == 'ngoko' %}selected{% endif %}>Ngoko</option>
+                        <option value="krama" {% if target_level == 'krama' %}selected{% endif %}>Krama</option>
+                        <option value="krama_inggil" {% if target_level == 'krama_inggil' %}selected{% endif %}>Krama Inggil</option>
+                    </select>
+                </label>
+            </div>
+
+            <label class="field-group text-field">
+                <span>Tulis teks</span>
+                <div class="textarea-shell">
+                    <textarea
+                        name="source_text"
+                        id="sourceText"
+                        placeholder="Contoh: matur nuwun / terima kasih"
+                        required
+                    >{{ source_text }}</textarea>
+                    <div class="textarea-footer">
+                        <span id="charCount">0 karakter</span>
+                        <button type="button" id="clearTextBtn">Bersihkan</button>
+                    </div>
+                </div>
+            </label>
+
+            <div class="quick-examples" aria-label="Contoh cepat">
+                <button type="button" data-example="matur nuwun" data-direction="jv-to-id">matur nuwun</button>
+                <button type="button" data-example="aku mangan sega" data-direction="jv-to-id">aku mangan sega</button>
+                <button type="button" data-example="terima kasih" data-direction="id-to-jv">terima kasih</button>
+                <button type="button" data-example="saya belajar" data-direction="id-to-jv">saya belajar</button>
+            </div>
+
+            <div class="translate-actions">
+                <button type="submit" class="btn translate-btn"><span>Terjemahkan</span></button>
+            </div>
+        </form>
+
+        {% if translation is not none %}
+            <div class="result-wrap">
+                <div class="translation-grid result-translation-grid">
+                    <div class="translation-box input-box">
+                        <span>Teks awal</span>
+                        <p>{{ source_text if source_text else '-' }}</p>
+                    </div>
+                    <div class="translation-box output-box">
+                        <div class="result-label-row">
+                            <span>Hasil{% if direction == 'id-to-jv' %} · {{ target_level_label }}{% endif %}</span>
+                            <button type="button" class="copy-btn" data-copy="{{ translation if translation else '-' }}">Salin</button>
+                        </div>
+                        <p>{{ translation if translation else '-' }}</p>
+                    </div>
+                </div>
+
+                <div class="pronunciation-note">
+                    <span>Catatan pengucapan</span>
+                    <p>{{ pronunciation_note }}</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const directionSelect = document.getElementById('directionSelect');
+        const levelSelector = document.getElementById('levelSelector');
+        const swapBtn = document.getElementById('swapDirectionBtn');
+        const textarea = document.getElementById('sourceText');
+        const charCount = document.getElementById('charCount');
+        const clearBtn = document.getElementById('clearTextBtn');
+        const exampleBtns = document.querySelectorAll('[data-example]');
+        const copyBtns = document.querySelectorAll('[data-copy]');
+
+        function toggleLevelSelector() {
+            if (!directionSelect || !levelSelector) return;
+            const isIndonesiaToJawa = directionSelect.value === 'id-to-jv';
+            levelSelector.classList.toggle('is-hidden', !isIndonesiaToJawa);
+        }
+
+        function updateTextarea() {
+            if (!textarea) return;
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.max(textarea.scrollHeight, 168) + 'px';
+            if (charCount) charCount.textContent = `${textarea.value.length} karakter`;
+        }
+
+        toggleLevelSelector();
+        updateTextarea();
+
+        directionSelect?.addEventListener('change', toggleLevelSelector);
+        textarea?.addEventListener('input', updateTextarea);
+
+        swapBtn?.addEventListener('click', function () {
+            directionSelect.value = directionSelect.value === 'jv-to-id' ? 'id-to-jv' : 'jv-to-id';
+            toggleLevelSelector();
+            this.classList.add('spin-once');
+            setTimeout(() => this.classList.remove('spin-once'), 420);
+        });
+
+        clearBtn?.addEventListener('click', function () {
+            textarea.value = '';
+            textarea.focus();
+            updateTextarea();
+        });
+
+        exampleBtns.forEach((btn) => {
+            btn.addEventListener('click', function () {
+                textarea.value = this.dataset.example || '';
+                if (this.dataset.direction) directionSelect.value = this.dataset.direction;
+                toggleLevelSelector();
+                updateTextarea();
+                textarea.focus();
+            });
+        });
+
+        copyBtns.forEach((btn) => {
+            btn.addEventListener('click', async function () {
+                const value = this.dataset.copy || '';
+                try {
+                    await navigator.clipboard.writeText(value);
+                    window.showToast?.('Hasil disalin');
+                } catch (error) {
+                    window.showToast?.('Gagal menyalin');
+                }
+            });
+        });
+    });
+</script>
+
+{% endblock %}
